@@ -44,3 +44,6 @@ test-results/
 playwright-report/
 viewer-screenshots/
 bench-results/
+
+# Local git worktrees (e.g. from parallel delegation runs) — keep them out of test discovery
+.worktrees/
