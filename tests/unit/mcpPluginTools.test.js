@@ -12,11 +12,11 @@ import {
 } from '../../mcp/lib/plugin-tools.mjs';
 import { authHeaders } from '../../mcp/lib/tool-contracts.mjs';
 
-const opts = { pluginName: 'my-plugin', reservedNames: new Set(['camofox_navigate']) };
+const opts = { pluginName: 'my-plugin', reservedNames: new Set(['chusky_navigate']) };
 
 function postDef(over = {}) {
   return {
-    name: 'camofox_my_plugin_run',
+    name: 'chusky_my_plugin_run',
     description: 'Run it',
     inputSchema: { type: 'object', properties: { url: { type: 'string' } } },
     request: { method: 'POST', path: '/my-plugin/run' },
@@ -38,7 +38,7 @@ function bad(def, field) {
 
 describe('plugin tool helpers', () => {
   test('prefix maps dashes to underscores', () => {
-    expect(pluginToolPrefix('my-plugin')).toBe('camofox_my_plugin_');
+    expect(pluginToolPrefix('my-plugin')).toBe('chusky_my_plugin_');
     expect(PLUGIN_TOOL_METHODS).toEqual(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']);
   });
 
@@ -56,10 +56,10 @@ describe('plugin tool helpers', () => {
   });
 
   test('rejects bad name pattern', () => bad(postDef({ name: 'Camofox_my_plugin_run' }), 'name'));
-  test('rejects wrong plugin infix', () => bad(postDef({ name: 'camofox_other_run' }), 'name'));
-  test('rejects empty suffix', () => bad(postDef({ name: 'camofox_my_plugin_' }), 'name'));
+  test('rejects wrong plugin infix', () => bad(postDef({ name: 'chusky_other_run' }), 'name'));
+  test('rejects empty suffix', () => bad(postDef({ name: 'chusky_my_plugin_' }), 'name'));
   test('rejects reserved name', () => {
-    const o = { pluginName: 'my-plugin', reservedNames: new Set(['camofox_my_plugin_run']) };
+    const o = { pluginName: 'my-plugin', reservedNames: new Set(['chusky_my_plugin_run']) };
     const r = validatePluginToolDef(postDef(), o);
     expect(r.ok).toBe(false);
     expect(r.error).toContain('name');
@@ -113,13 +113,13 @@ describe('plugin tool helpers', () => {
 
   test('tools/list entries drop a def that cannot be listed', () => {
     const good = ok(postDef());
-    const broken = { ...good, name: 'camofox_my_plugin_broken', inputSchema: { type: 'object', properties: 'oops' } };
+    const broken = { ...good, name: 'chusky_my_plugin_broken', inputSchema: { type: 'object', properties: 'oops' } };
     const warn = jest.fn();
     const entries = pluginToolListEntries([broken, good], warn);
-    expect(entries.map((e) => e.name)).toEqual(['camofox_my_plugin_run']);
+    expect(entries.map((e) => e.name)).toEqual(['chusky_my_plugin_run']);
     expect(entries[0].inputSchema.properties.url).toBeDefined();
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0][0]).toContain('camofox_my_plugin_broken');
+    expect(warn.mock.calls[0][0]).toContain('chusky_my_plugin_broken');
   });
 
   test('injected userId description is plugin-neutral', () => {
@@ -297,7 +297,7 @@ describe('runPluginTool', () => {
     mockFetch(200, {});
     await expect(
       runPluginTool(ok(postDef()), { userId: 'other' }, CTX, BASE, { allowedUserIds: [] }),
-    ).rejects.toThrow(/is not in CAMOFOX_MCP_USER_IDS/);
+    ).rejects.toThrow(/is not in CHUSKY_MCP_USER_IDS/);
     expect(calls).toHaveLength(0);
   });
 
@@ -324,7 +324,7 @@ describe('createPluginToolSource', () => {
   function toolDef(over = {}) {
     return {
       plugin: 'youtube',
-      name: 'camofox_youtube_transcript',
+      name: 'chusky_youtube_transcript',
       description: 'Get a transcript',
       inputSchema: { type: 'object', properties: { url: { type: 'string' } } },
       request: { method: 'POST', path: '/youtube/transcript' },
@@ -388,9 +388,9 @@ describe('createPluginToolSource', () => {
     const { source, onChange, t } = makeSource(fetchImpl);
     expect(await source.refresh()).toBe(true);
     expect(fetchImpl.calls[0].url).toBe(BASE + '/plugins/tools');
-    expect(source.tools().map((d) => d.name)).toEqual(['camofox_youtube_transcript']);
-    expect(source.get('camofox_youtube_transcript').request.method).toBe('POST');
-    expect(source.get('camofox_click')).toBeUndefined();
+    expect(source.tools().map((d) => d.name)).toEqual(['chusky_youtube_transcript']);
+    expect(source.get('chusky_youtube_transcript').request.method).toBe('POST');
+    expect(source.get('chusky_click')).toBeUndefined();
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(t.pending()).toHaveLength(0);
   });
@@ -441,14 +441,14 @@ describe('createPluginToolSource', () => {
   test('drops invalid and colliding fetched defs', async () => {
     const fetchImpl = queuedFetch([200, {
       tools: [
-        toolDef({ name: 'camofox_click' }),
-        toolDef({ name: 'camofox_youtube_broken', inputSchema: { type: 'string' } }),
+        toolDef({ name: 'chusky_click' }),
+        toolDef({ name: 'chusky_youtube_broken', inputSchema: { type: 'string' } }),
         toolDef(),
       ],
     }]);
     const { source, warn } = makeSource(fetchImpl);
     expect(await source.refresh()).toBe(true);
-    expect(source.tools().map((d) => d.name)).toEqual(['camofox_youtube_transcript']);
+    expect(source.tools().map((d) => d.name)).toEqual(['chusky_youtube_transcript']);
     expect(warn).toHaveBeenCalledTimes(2);
   });
 
@@ -456,7 +456,7 @@ describe('createPluginToolSource', () => {
     const { source, warn } = makeSource(queuedFetch([200, { tools: [toolDef(), toolDef({ description: 'dup' })] }]));
     await source.refresh();
     expect(source.tools()).toHaveLength(1);
-    expect(source.get('camofox_youtube_transcript').description).toBe('Get a transcript');
+    expect(source.get('chusky_youtube_transcript').description).toBe('Get a transcript');
     expect(warn).toHaveBeenCalledTimes(1);
   });
 

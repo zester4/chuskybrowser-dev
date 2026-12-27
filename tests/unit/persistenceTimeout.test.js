@@ -8,7 +8,10 @@ import {
   persistStorageState,
 } from '../../lib/persistence.js';
 import { createPluginEvents } from '../../lib/plugins.js';
+import { decryptJson } from '../../lib/storage-crypto.js';
 import { register as registerPersistencePlugin } from '../../plugins/persistence/index.js';
+
+const TEST_STORAGE_KEY = Buffer.alloc(32, 7);
 
 describe('persistStorageState timeout and teardown recovery (#15584)', () => {
   let tmpDir;
@@ -26,6 +29,7 @@ describe('persistStorageState timeout and teardown recovery (#15584)', () => {
     const logger = { warn: jest.fn() };
     const initial = await persistStorageState({
       profileDir: tmpDir,
+      storageKey: TEST_STORAGE_KEY,
       userId,
       storageState: { cookies: [{ name: 'sid', value: 'keep' }], origins: [] },
       logger,
@@ -39,6 +43,7 @@ describe('persistStorageState timeout and teardown recovery (#15584)', () => {
     const startedAt = Date.now();
     const result = await persistStorageState({
       profileDir: tmpDir,
+      storageKey: TEST_STORAGE_KEY,
       userId,
       context: stalledContext,
       logger,
@@ -53,7 +58,7 @@ describe('persistStorageState timeout and teardown recovery (#15584)', () => {
     expect(logger.warn).toHaveBeenCalled();
 
     const { storageStatePath } = getUserPersistencePaths(tmpDir, userId);
-    const saved = JSON.parse(await fs.readFile(storageStatePath, 'utf8'));
+    const saved = decryptJson(TEST_STORAGE_KEY, await fs.readFile(storageStatePath));
     expect(saved.cookies).toEqual([{ name: 'sid', value: 'keep' }]);
   });
 
@@ -61,20 +66,18 @@ describe('persistStorageState timeout and teardown recovery (#15584)', () => {
     const userId = 'late-write-user';
     const logger = { warn: jest.fn() };
     let resolveLateWrite;
-    let capturedPath;
 
     const slowContext = {
-      storageState: jest.fn(async ({ path: targetPath }) => {
-        capturedPath = targetPath;
-        await new Promise((resolve) => {
-          resolveLateWrite = resolve;
-        });
-        await fs.writeFile(targetPath, JSON.stringify({ cookies: [{ name: 'sid', value: 'stale' }], origins: [] }));
-      }),
+      // The fork returns state to the caller instead of writing a temp file, so a late
+      // result after the timeout must be dropped rather than written over newer state.
+      storageState: jest.fn(() => new Promise((resolve) => {
+        resolveLateWrite = () => resolve({ cookies: [{ name: 'sid', value: 'stale' }], origins: [] });
+      })),
     };
 
     const timedOut = await persistStorageState({
       profileDir: tmpDir,
+      storageKey: TEST_STORAGE_KEY,
       userId,
       context: slowContext,
       logger,
@@ -85,6 +88,7 @@ describe('persistStorageState timeout and teardown recovery (#15584)', () => {
 
     const newer = await persistStorageState({
       profileDir: tmpDir,
+      storageKey: TEST_STORAGE_KEY,
       userId,
       storageState: { cookies: [{ name: 'sid', value: 'fresh' }], origins: [] },
       logger,
@@ -95,9 +99,8 @@ describe('persistStorageState timeout and teardown recovery (#15584)', () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
 
     const { storageStatePath } = getUserPersistencePaths(tmpDir, userId);
-    const saved = JSON.parse(await fs.readFile(storageStatePath, 'utf8'));
+    const saved = decryptJson(TEST_STORAGE_KEY, await fs.readFile(storageStatePath));
     expect(saved.cookies).toEqual([{ name: 'sid', value: 'fresh' }]);
-    await expect(fs.access(capturedPath)).rejects.toThrow();
   });
 
   test('persistence plugin completes session:destroying when storageState() hangs', async () => {
@@ -105,14 +108,15 @@ describe('persistStorageState timeout and teardown recovery (#15584)', () => {
     const app = { delete: jest.fn() };
     const ctx = {
       events,
-      config: { profileDir: tmpDir, cookiesDir: '' },
+      config: { profileDir: tmpDir, storageKey: Buffer.alloc(32, 7).toString('base64'),
+      storageKey: Buffer.alloc(32, 7).toString('base64'), cookiesDir: '' },
       log: jest.fn(),
       auth: () => (_req, _res, next) => next(),
       normalizeUserId: (id) => String(id),
       destroySession: jest.fn(async () => true),
     };
 
-    await registerPersistencePlugin(app, ctx, { profileDir: tmpDir, checkpointTimeoutMs: 50 });
+    await registerPersistencePlugin(app, ctx, { profileDir: tmpDir, storageKey: Buffer.alloc(32, 7).toString('base64'), checkpointTimeoutMs: 50 });
 
     const hungContext = {
       storageState: jest.fn(() => new Promise(() => {})),
@@ -127,15 +131,13 @@ describe('persistStorageState timeout and teardown recovery (#15584)', () => {
     expect(hungContext.storageState).toHaveBeenCalledTimes(1);
 
     const healthyContext = {
-      storageState: jest.fn(async ({ path: targetPath }) => {
-        await fs.writeFile(targetPath, JSON.stringify({ cookies: [{ name: 'ok', value: '1' }], origins: [] }));
-      }),
+      storageState: jest.fn(async () => ({ cookies: [{ name: 'ok', value: '1' }], origins: [] })),
     };
     await events.emitAsync('session:created', { userId: 'u1', context: healthyContext });
     await events.emitAsync('session:destroying', { userId: 'u1', reason: 'manual_close' });
 
     const { storageStatePath } = getUserPersistencePaths(tmpDir, 'u1');
-    const saved = JSON.parse(await fs.readFile(storageStatePath, 'utf8'));
+    const saved = decryptJson(TEST_STORAGE_KEY, await fs.readFile(storageStatePath));
     expect(saved.cookies).toEqual([{ name: 'ok', value: '1' }]);
   });
 
@@ -154,14 +156,15 @@ describe('persistStorageState timeout and teardown recovery (#15584)', () => {
     const app = { delete: jest.fn() };
     const ctx = {
       events,
-      config: { profileDir: tmpDir, cookiesDir: '' },
+      config: { profileDir: tmpDir, storageKey: Buffer.alloc(32, 7).toString('base64'),
+      storageKey: Buffer.alloc(32, 7).toString('base64'), cookiesDir: '' },
       log: jest.fn(),
       auth: () => (_req, _res, next) => next(),
       normalizeUserId: (id) => String(id),
       destroySession: jest.fn(async () => true),
     };
 
-    await registerPersistencePlugin(app, ctx, { profileDir: tmpDir, checkpointTimeoutMs: 500 });
+    await registerPersistencePlugin(app, ctx, { profileDir: tmpDir, storageKey: Buffer.alloc(32, 7).toString('base64'), checkpointTimeoutMs: 500 });
 
     let finishOldCheckpoint;
     let markCheckpointStarted;
@@ -178,12 +181,7 @@ describe('persistStorageState timeout and teardown recovery (#15584)', () => {
       ),
     };
     const replacementContext = {
-      storageState: jest.fn(async ({ path: targetPath }) => {
-        await fs.writeFile(
-          targetPath,
-          JSON.stringify({ cookies: [{ name: 'replacement', value: '1' }], origins: [] })
-        );
-      }),
+      storageState: jest.fn(async () => ({ cookies: [{ name: 'replacement', value: '1' }], origins: [] })),
     };
 
     await events.emitAsync('session:created', { userId: 'u2', context: oldContext });
@@ -201,7 +199,7 @@ describe('persistStorageState timeout and teardown recovery (#15584)', () => {
     await events.emitAsync('session:destroying', { userId: 'u2', reason: 'manual_close' });
     expect(replacementContext.storageState).toHaveBeenCalledTimes(1);
     const { storageStatePath } = getUserPersistencePaths(tmpDir, 'u2');
-    const saved = JSON.parse(await fs.readFile(storageStatePath, 'utf8'));
+    const saved = decryptJson(TEST_STORAGE_KEY, await fs.readFile(storageStatePath));
     expect(saved.cookies).toEqual([{ name: 'replacement', value: '1' }]);
   });
 });

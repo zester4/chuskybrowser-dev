@@ -24,7 +24,7 @@ export async function register(app, ctx, pluginConfig = {}) {
   const middleware = pluginConfig.auth === true ? ctx.auth() : (_req, _res, next) => next();
 
   ctx.plugin.registerTool({
-    name: 'camofox_youtube_transcript',
+    name: 'chusky_youtube_transcript',
     description: 'Return the transcript of a YouTube video, using yt-dlp with a browser fallback.',
     inputSchema: {
       type: 'object',

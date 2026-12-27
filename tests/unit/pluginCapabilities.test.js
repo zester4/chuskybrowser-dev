@@ -39,8 +39,8 @@ describe('virtualDisplayServerEnv', () => {
       LC_ALL: 'C.UTF-8',
       TMPDIR: '/tmp',
       XDG_RUNTIME_DIR: '/run/user/1000',
-      CAMOFOX_API_KEY: 'secret',
-      CAMOFOX_ACCESS_KEY: 'secret',
+      CHUSKY_API_KEY: 'secret',
+      CHUSKY_ACCESS_KEY: 'secret',
       HTTPS_PROXY: 'http://user:pass@proxy',
       DISPLAY: ':99',
     });

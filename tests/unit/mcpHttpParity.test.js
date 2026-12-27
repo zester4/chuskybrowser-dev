@@ -31,6 +31,10 @@ const plugin = JSON.parse(readFileSync(join(__dirname, '../../openclaw.plugin.js
 
 // Operational / non-tool endpoints — no MCP parity expected.
 const INFRA_HTTP_ONLY = new Set([
+  // AgentCard webhook receiver: called by AgentCard, authenticated by signature, not by an agent.
+  'POST /agentcard/webhooks',
+  // AgentCard commerce tool manifest: static schema for the platform, not an agent action.
+  'GET /agentcard/commerce/tool',
   'GET /',
   'GET /health',
   // Describes plugin tools for MCP hosts; not itself a browser action.
@@ -61,6 +65,27 @@ const INFRA_HTTP_ONLY = new Set([
 // Browser-action endpoints that predate the shared contract. Known parity
 // debt: these should become MCP tools over time. Do not add to this list.
 const TOOL_BACKLOG_HTTP_ONLY = new Set([
+  // Handoff and page-state routes of the fork's live handoff feature. They need agent tools with
+  // contracts before they can leave this list.
+  'GET /tabs/{tabId}/state',
+  'POST /tabs/{tabId}/overlays/dismiss',
+  'GET /tabs/{tabId}/control',
+  'POST /tabs/{tabId}/checkpoint',
+  // AgentCard purchase, vault, processor and preset routes the agent should reach as tools later.
+  'POST /agentcard/purchases',
+  'GET /agentcard/purchases',
+  'GET /agentcard/purchases/{purchaseId}',
+  'POST /agentcard/purchases/{purchaseId}/cancel',
+  'POST /agentcard/purchases/{purchaseId}/refresh',
+  'POST /agentcard/purchases/prepare',
+  'POST /agentcard/purchases/{purchaseId}/outcome',
+  'GET /agentcard/processors',
+  'GET /agentcard/vault/sessions/{sessionId}',
+  'POST /agentcard/vault/send-link',
+  'DELETE /agentcard/vault/connection',
+  'DELETE /agentcard/users',
+  'GET /agentcard/presets/{label}',
+  'DELETE /agentcard/presets/{label}',
   // Empty: every tool-like browser action now has MCP parity. If you add a
   // new browser action to HTTP, give it an MCP tool rather than listing it
   // here.
@@ -80,6 +105,8 @@ const ARGS = {
   start: { x: 1, y: 2 },
   end: { x: 3, y: 4 },
   origins: [{ origin: 'https://x.com', localStorage: [{ name: 'a', value: 'b' }] }],
+  attachmentId: 'ATT1',
+  label: 'LBL',
 };
 const CTX = { userId: 'USERID', sessionKey: 'default' };
 
@@ -88,7 +115,9 @@ function templatize(path) {
     .split('?')[0]
     .replace(/TABLEID/g, '{tableId}')
     .replace(/USERID/g, '{userId}')
-    .replace(/TABID/g, '{tabId}');
+    .replace(/TABID/g, '{tabId}')
+    .replace(/ATT1/g, '{attachmentId}')
+    .replace(/LBL/g, '{label}');
 }
 
 // Paths MCP can reach, as "METHOD /templated/path".
@@ -96,7 +125,7 @@ function mcpReachable() {
   const out = new Set();
   for (const name of TOOL_NAMES) {
     let spec;
-    if (name === 'camofox_import_cookies') {
+    if (name === 'chusky_import_cookies') {
       // Async cookie builder — its route is fixed and known.
       spec = { method: 'POST', path: `/sessions/${CTX.userId}/cookies` };
     } else {

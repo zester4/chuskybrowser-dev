@@ -19,7 +19,7 @@ const PATH_PARAM_RE = /\{([^{}]+)\}/g;
 
 /** @param {string} pluginName */
 export function pluginToolPrefix(pluginName) {
-  return 'camofox_' + String(pluginName).replace(/-/g, '_') + '_';
+  return 'chusky_' + String(pluginName).replace(/-/g, '_') + '_';
 }
 
 /** Convert an Express-style path (`/tabs/:tabId/x`) to `/tabs/{tabId}/x`. */
@@ -47,7 +47,7 @@ export function validatePluginToolDef(def, { pluginName, reservedNames }) {
   const prefix = pluginToolPrefix(pluginName);
   const { name, description, inputSchema, request } = def;
 
-  if (typeof name !== 'string' || !name.startsWith(prefix) || !/^camofox_[a-z0-9_]+$/.test(name) || name.length === prefix.length) {
+  if (typeof name !== 'string' || !name.startsWith(prefix) || !/^chusky_[a-z0-9_]+$/.test(name) || name.length === prefix.length) {
     return fail(`name must match ^${prefix}[a-z0-9_]+$`);
   }
   if (reservedNames && reservedNames.has(name)) return fail(`name "${name}" is already taken`);
@@ -129,7 +129,7 @@ export function pluginToolSchema(def) {
   if (request.userId !== 'none' || pathParams(request.path).includes('userId')) {
     schema.properties.userId = {
       type: 'string',
-      description: "Camofox profile to act as (default: this host's userId; others must be listed in CAMOFOX_MCP_USER_IDS)",
+      description: "Camofox profile to act as (default: this host's userId; others must be listed in CHUSKY_MCP_USER_IDS)",
     };
   }
   if (request.sessionKey !== 'none') {
@@ -154,7 +154,7 @@ export function pluginToolListEntries(defs, warn = console.error) {
     try {
       entries.push({ name: def.name, description: def.description, inputSchema: pluginToolSchema(def) });
     } catch (err) {
-      warn(`[camofox-browser-mcp] dropping plugin tool ${def?.name ?? '(unnamed)'} from tools/list: ${err.message}`);
+      warn(`[chuskybrowser-mcp] dropping plugin tool ${def?.name ?? '(unnamed)'} from tools/list: ${err.message}`);
     }
   }
   return entries;
@@ -300,7 +300,7 @@ export function createPluginToolSource({
       const r = validatePluginToolDef(raw, { pluginName, reservedNames });
       if (!r.ok) {
         const label = raw && typeof raw === 'object' && typeof raw.name === 'string' ? raw.name : '(unnamed)';
-        warn(`[camofox-browser-mcp] ignoring plugin tool ${label} from ${pluginName ?? 'unknown plugin'}: ${r.error}`);
+        warn(`[chuskybrowser-mcp] ignoring plugin tool ${label} from ${pluginName ?? 'unknown plugin'}: ${r.error}`);
         continue;
       }
       reservedNames.add(r.def.name);
@@ -315,7 +315,7 @@ export function createPluginToolSource({
       next = await load();
     } catch (err) {
       // Warn once per failure streak; the retry keeps trying quietly.
-      if (!failing) warn(`[camofox-browser-mcp] plugin tools unavailable, using built-in tools only: ${err.message}`);
+      if (!failing) warn(`[chuskybrowser-mcp] plugin tools unavailable, using built-in tools only: ${err.message}`);
       failing = true;
       scheduleRetry();
       return false;

@@ -91,7 +91,7 @@ describe.each(pluginNames)('plugin %s tool parity', (name) => {
       log: () => {},
       events: createPluginEvents(),
       auth: () => (_q, _s, next) => next(),
-      config: { profileDir },
+      config: { profileDir, storageKey: Buffer.alloc(32, 7).toString('base64') },
       sessions: new Map(),
       VirtualDisplay: class {},
       plugin: {

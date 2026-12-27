@@ -88,6 +88,10 @@
         "description": "Type text into an element"
       },
       {
+        "name": "chusky_upload",
+        "description": "Attach files from the upload directory to an upload control"
+      },
+      {
         "name": "chusky_navigate",
         "description": "Navigate to URL or search macro"
       },
@@ -110,66 +114,6 @@
       {
         "name": "chusky_list_tabs",
         "description": "List open tabs for a user"
-      },
-      {
-        "name": "chusky_import_cookies",
-        "description": "Import Netscape cookie file (requires CHUSKY_API_KEY)"
-      },
-      {
-        "name": "chusky_handoff_start",
-        "description": "Hand a tab to the human for a login, a CAPTCHA or a check"
-      },
-      {
-        "name": "chusky_handoff_release",
-        "description": "Return control of a tab to the agent after a handoff."
-      },
-      {
-        "name": "chusky_pay_arm",
-        "description": "Pay on this tab with the user's own card"
-      },
-      {
-        "name": "chusky_pay_status",
-        "description": "Read a payment attachment"
-      },
-      {
-        "name": "chusky_pay_disarm",
-        "description": "Stop paying on a tab"
-      },
-      {
-        "name": "agentcard_enrol",
-        "description": "Start storing the user's card with AgentCard"
-      },
-      {
-        "name": "agentcard_cards",
-        "description": "List the cards stored for this user (brand, last4, expiry)"
-      },
-      {
-        "name": "agentcard_buy",
-        "description": "Shop for the user at real stores through AgentCard: products, food delivery, table reservations (action reserve) and fli"
-      },
-      {
-        "name": "agentcard_merchants",
-        "description": "Check whether AgentCard can pay at a store before sending the user there"
-      },
-      {
-        "name": "agentcard_placeholder",
-        "description": "The test card to type into a checkout for a stored card (number, security code, expiry that match the card that pays)"
-      },
-      {
-        "name": "agentcard_presets_list",
-        "description": "List this user's spending rules (presets)"
-      },
-      {
-        "name": "agentcard_preset_set",
-        "description": "Create or change one of the user's spending rules"
-      },
-      {
-        "name": "agentcard_preset_attach",
-        "description": "Attach one of the user's spending rules to one of their cards (default: the first card)."
-      },
-      {
-        "name": "chusky_upload",
-        "description": "Attach files from the upload directory to an upload control"
       },
       {
         "name": "chusky_activate",
@@ -246,6 +190,62 @@
       {
         "name": "chusky_images",
         "description": "List the images on a browser page"
+      },
+      {
+        "name": "chusky_import_cookies",
+        "description": "Import Netscape cookie file (requires CHUSKY_API_KEY)"
+      },
+      {
+        "name": "chusky_handoff_start",
+        "description": "Hand a tab to the human for a login, a CAPTCHA or a check"
+      },
+      {
+        "name": "chusky_handoff_release",
+        "description": "Return control of a tab to the agent after a handoff."
+      },
+      {
+        "name": "chusky_pay_arm",
+        "description": "Pay on this tab with the user's own card"
+      },
+      {
+        "name": "chusky_pay_status",
+        "description": "Read a payment attachment"
+      },
+      {
+        "name": "chusky_pay_disarm",
+        "description": "Stop paying on a tab"
+      },
+      {
+        "name": "agentcard_enrol",
+        "description": "Start storing the user's card with AgentCard"
+      },
+      {
+        "name": "agentcard_cards",
+        "description": "List the cards stored for this user (brand, last4, expiry)"
+      },
+      {
+        "name": "agentcard_buy",
+        "description": "Shop for the user at real stores through AgentCard: products, food delivery, table reservations (action reserve) and fli"
+      },
+      {
+        "name": "agentcard_merchants",
+        "description": "Check whether AgentCard can pay at a store before sending the user there"
+      },
+      {
+        "name": "agentcard_placeholder",
+        "description": "The test card to type into a checkout for a stored card (number, security code, expiry that match the card that pays)"
+      },
+      {
+        "name": "agentcard_presets_list",
+        "description": "List this user's spending rules (presets)"
+      },
+      {
+        "name": "agentcard_preset_set",
+        "description": "Create or change one of the user's spending rules"
+      },
+      {
+        "name": "agentcard_preset_attach",
+        "description": "Attach one of the user's spending rules to one of their cards (default: the first card)."
       }
     ]
   },

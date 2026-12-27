@@ -88,8 +88,8 @@ afterEach(() => {
 
 // --- Schema sanity ----------------------------------------------------------
 describe('TOOL_DEFS', () => {
-  test('exposes exactly 31 tools', () => {
-    expect(TOOL_DEFS).toHaveLength(31);
+  test('exposes exactly 44 tools', () => {
+    expect(TOOL_DEFS).toHaveLength(44);
   });
 
   test('click accepts coordinates and semantic preconditions', () => {

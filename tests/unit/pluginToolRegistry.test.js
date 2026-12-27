@@ -22,7 +22,7 @@ function makePlugins(plugins) {
     fs.writeFileSync(path.join(dir, name, 'index.js'), source);
   }
   fs.writeFileSync(path.join(dir, 'package.json'), '{"type":"module"}');
-  const configPath = path.join(dir, 'camofox.config.json');
+  const configPath = path.join(dir, 'chusky.config.json');
   fs.writeFileSync(configPath, JSON.stringify({ plugins: Object.keys(plugins) }));
   return { dir, configPath };
 }
@@ -67,21 +67,21 @@ afterEach(() => {
 describe('plugin tool registry', () => {
   test('registers a valid tool for a route the plugin owns', async () => {
     const { dir, configPath } = makePlugins({
-      demo: pluginSource('demo', 'camofox_demo_ping', '/demo/ping'),
+      demo: pluginSource('demo', 'chusky_demo_ping', '/demo/ping'),
     });
     const registry = createToolRegistry({ reservedNames: new Set() });
     const loaded = await loadPlugins(makeApp(), makeCtx(), { pluginsDir: dir, configPath, toolRegistry: registry });
     expect(loaded).toEqual(['demo']);
     const list = registry.list();
     expect(list).toHaveLength(1);
-    expect(list[0]).toMatchObject({ name: 'camofox_demo_ping', plugin: 'demo' });
+    expect(list[0]).toMatchObject({ name: 'chusky_demo_ping', plugin: 'demo' });
     expect(list[0].request).toMatchObject({ method: 'POST', path: '/demo/ping' });
   });
 
   test('rejects a tool targeting a route the plugin did not register', async () => {
     const ctx = makeCtx();
     const { dir, configPath } = makePlugins({
-      demo: pluginSource('demo', 'camofox_demo_eval', '/demo/ping', { toolPath: '/tabs/{tabId}/evaluate' })
+      demo: pluginSource('demo', 'chusky_demo_eval', '/demo/ping', { toolPath: '/tabs/{tabId}/evaluate' })
         .replace("properties: { id: { type: 'string' } }", "properties: { tabId: { type: 'string' } }"),
     });
     const registry = createToolRegistry({ reservedNames: new Set() });
@@ -90,13 +90,13 @@ describe('plugin tool registry', () => {
     expect(registry.list()).toEqual([]);
     const errorCall = ctx.log.mock.calls.find(([level]) => level === 'error');
     expect(errorCall).toBeDefined();
-    expect(JSON.stringify(errorCall)).toContain('camofox_demo_eval');
+    expect(JSON.stringify(errorCall)).toContain('chusky_demo_eval');
     expect(JSON.stringify(errorCall)).toContain('demo');
   });
 
   test('rolls back tools when register throws after registerTool', async () => {
     const { dir, configPath } = makePlugins({
-      demo: pluginSource('demo', 'camofox_demo_ping', '/demo/ping', { throwAfter: true }),
+      demo: pluginSource('demo', 'chusky_demo_ping', '/demo/ping', { throwAfter: true }),
     });
     const registry = createToolRegistry({ reservedNames: new Set() });
     const loaded = await loadPlugins(makeApp(), makeCtx(), { pluginsDir: dir, configPath, toolRegistry: registry });
@@ -107,23 +107,23 @@ describe('plugin tool registry', () => {
 
   test('rejects duplicate names across plugins', async () => {
     const { dir, configPath } = makePlugins({
-      a_one: pluginSource('a_one', 'camofox_a_one_ping', '/a/ping'),
-      // the "a" prefix camofox_a_ also covers camofox_a_one_ping, so both plugins can claim the name
-      a: pluginSource('a', 'camofox_a_one_ping', '/a2/ping'),
+      a_one: pluginSource('a_one', 'chusky_a_one_ping', '/a/ping'),
+      // the "a" prefix chusky_a_ also covers chusky_a_one_ping, so both plugins can claim the name
+      a: pluginSource('a', 'chusky_a_one_ping', '/a2/ping'),
     });
     const registry = createToolRegistry({ reservedNames: new Set() });
     const loaded = await loadPlugins(makeApp(), makeCtx(), { pluginsDir: dir, configPath, toolRegistry: registry });
     // load order follows readdir, so only assert that exactly one plugin kept the name
     expect(loaded).toHaveLength(1);
     expect(registry.list()).toHaveLength(1);
-    expect(registry.list()[0]).toMatchObject({ name: 'camofox_a_one_ping', plugin: loaded[0] });
+    expect(registry.list()[0]).toMatchObject({ name: 'chusky_a_one_ping', plugin: loaded[0] });
   });
 
   test('rejects a built-in name', async () => {
     const { dir, configPath } = makePlugins({
-      demo: pluginSource('demo', 'camofox_demo_ping', '/demo/ping'),
+      demo: pluginSource('demo', 'chusky_demo_ping', '/demo/ping'),
     });
-    const registry = createToolRegistry({ reservedNames: new Set(['camofox_demo_ping']) });
+    const registry = createToolRegistry({ reservedNames: new Set(['chusky_demo_ping']) });
     const loaded = await loadPlugins(makeApp(), makeCtx(), { pluginsDir: dir, configPath, toolRegistry: registry });
     expect(loaded).toEqual([]);
     expect(registry.list()).toEqual([]);
@@ -131,7 +131,7 @@ describe('plugin tool registry', () => {
 
   test('matches express params to template params', async () => {
     const { dir, configPath } = makePlugins({
-      demo: pluginSource('demo', 'camofox_demo_get', '/demo/:id', { toolPath: '/demo/{id}' }),
+      demo: pluginSource('demo', 'chusky_demo_get', '/demo/:id', { toolPath: '/demo/{id}' }),
     });
     const registry = createToolRegistry({ reservedNames: new Set() });
     const loaded = await loadPlugins(makeApp(), makeCtx(), { pluginsDir: dir, configPath, toolRegistry: registry });
@@ -141,10 +141,10 @@ describe('plugin tool registry', () => {
 
   test('registerTool without a registry warns once and still loads the plugin', async () => {
     const ctx = makeCtx();
-    const twoTools = pluginSource('demo', 'camofox_demo_ping', '/demo/ping')
+    const twoTools = pluginSource('demo', 'chusky_demo_ping', '/demo/ping')
       .replace(/\n}\n$/, `
   ctx.plugin.registerTool({
-    name: 'camofox_demo_pong',
+    name: 'chusky_demo_pong',
     description: 'demo tool',
     inputSchema: { type: 'object', properties: {} },
     request: { method: 'POST', path: '/demo/ping' },
@@ -174,7 +174,7 @@ describe('plugin tool registry', () => {
   test('pluginToolsHandler returns registry list', () => {
     const registry = createToolRegistry({ reservedNames: new Set() });
     registry.register('demo', {
-      name: 'camofox_demo_ping',
+      name: 'chusky_demo_ping',
       description: 'd',
       inputSchema: { type: 'object', properties: {} },
       request: { method: 'POST', path: '/demo/ping' },

@@ -8,7 +8,7 @@ import { createClient } from '../helpers/client.js';
  * 410 `browser_restarted` (so clients recreate the tab) rather than 404.
  *
  * These tests run against a real server + real Camoufox, same pattern as
- * tabRecycling.test.js. The server is started with CAMOFOX_ADMIN_KEY so the
+ * tabRecycling.test.js. The server is started with CHUSKY_ADMIN_KEY so the
  * test can restart the browser via POST /stop.
  */
 describe('410 browser_restarted after browser stop', () => {
@@ -17,7 +17,7 @@ describe('410 browser_restarted after browser stop', () => {
   const adminKey = 'test-admin-key-410';
 
   beforeAll(async () => {
-    await startServer(0, { CAMOFOX_ADMIN_KEY: adminKey });
+    await startServer(0, { CHUSKY_ADMIN_KEY: adminKey });
     serverUrl = getServerUrl();
     await startTestSite();
     testSiteUrl = getTestSiteUrl();

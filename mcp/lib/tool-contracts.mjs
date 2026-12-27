@@ -108,6 +108,10 @@ export const TOOL_DEFS = [
           type: 'number',
           description: 'Character offset for paginated snapshots. Use nextOffset from a previous truncated response.',
         },
+        annotateScreenshot: {
+          type: 'boolean',
+          description: 'Include screenshotAnnotations: per-ref bounding boxes aligned with the screenshot pixel space, for coordinate clicking (default false).',
+        },
       },
       required: ['tabId'],
     },

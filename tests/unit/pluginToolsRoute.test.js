@@ -15,7 +15,7 @@ const ACCESS_KEY = 'access-key-for-tests-0123456789';
 function makeRegistry() {
   const registry = createToolRegistry({ reservedNames: new Set() });
   registry.register('demo', {
-    name: 'camofox_demo_ping',
+    name: 'chusky_demo_ping',
     description: 'demo tool',
     inputSchema: { type: 'object', properties: {} },
     request: { method: 'POST', path: '/demo/ping' },
@@ -58,7 +58,7 @@ describe('GET /plugins/tools auth', () => {
     const res = await fetch(url);
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.tools.map((t) => t.name)).toEqual(['camofox_demo_ping']);
+    expect(body.tools.map((t) => t.name)).toEqual(['chusky_demo_ping']);
   });
 
   test('with an access key set, rejects requests without it', async () => {

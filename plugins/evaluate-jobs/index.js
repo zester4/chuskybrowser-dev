@@ -5,7 +5,7 @@
  * still returns its result: start it, then read it back, optionally long-polling.
  *
  * Disabled by default. Enable with ENABLE_EVALUATE_JOBS=1 or
- * { "evaluate-jobs": { "enabled": true } } in camofox.config.json.
+ * { "evaluate-jobs": { "enabled": true } } in chusky.config.json.
  *
  * Registers:
  *   POST /tabs/:tabId/evaluate-async        -- start a job, 202 { jobId, state: 'running' }
@@ -17,8 +17,8 @@ import { createJobStore, jobView, parseStartParams, parseWaitMs, MAX_RUNNING_PER
 
 /** Routes this plugin mounts that are deliberately not exposed as MCP tools. */
 export const HTTP_ONLY_ROUTES = [
-  { method: 'POST', path: '/tabs/:tabId/evaluate-async', reason: 'plugin-local async job API; the MCP camofox_evaluate tool handles long evaluates itself' },
-  { method: 'GET', path: '/tabs/:tabId/evaluate-async/:jobId', reason: 'plugin-local async job API; the MCP camofox_evaluate tool handles long evaluates itself' },
+  { method: 'POST', path: '/tabs/:tabId/evaluate-async', reason: 'plugin-local async job API; the MCP chusky_evaluate tool handles long evaluates itself' },
+  { method: 'GET', path: '/tabs/:tabId/evaluate-async/:jobId', reason: 'plugin-local async job API; the MCP chusky_evaluate tool handles long evaluates itself' },
 ];
 
 export function register(app, ctx) {
