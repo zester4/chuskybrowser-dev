@@ -12,5 +12,6 @@ export function loadMcpConfig() {
     apiKey: process.env.CHUSKY_API_KEY || '',
     accessKey: (process.env.CHUSKY_ACCESS_KEY || '').trim(),
     cookiesDir: process.env.CHUSKY_COOKIES_DIR || join(os.homedir(), '.chusky', 'cookies'),
+    allowedUserIds: (process.env.CHUSKY_MCP_USER_IDS || '').split(',').map((s) => s.trim()).filter(Boolean),
   };
 }

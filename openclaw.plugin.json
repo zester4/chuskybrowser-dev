@@ -2,7 +2,7 @@
   "id": "chuskybrowser",
   "name": "Chusky Browser",
   "description": "Anti-detection browser automation for AI agents using Camoufox (Firefox-based)",
-  "version": "1.18.1",
+  "version": "1.20.0",
   "configSchema": {
     "type": "object",
     "properties": {
@@ -139,7 +139,27 @@
       "agentcard_placeholder",
       "agentcard_presets_list",
       "agentcard_preset_set",
-      "agentcard_preset_attach"
+      "agentcard_preset_attach",
+      "chusky_upload",
+      "chusky_activate",
+      "chusky_ax",
+      "chusky_actionables",
+      "chusky_table_rows",
+      "chusky_mouse_wheel",
+      "chusky_drag",
+      "chusky_init_script",
+      "chusky_export_storage_state",
+      "chusky_import_local_storage",
+      "chusky_back",
+      "chusky_forward",
+      "chusky_refresh",
+      "chusky_press",
+      "chusky_select",
+      "chusky_viewport",
+      "chusky_wait",
+      "chusky_extract",
+      "chusky_links",
+      "chusky_images"
     ]
   }
 }
